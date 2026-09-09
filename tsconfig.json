@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+
+    /* Um único script clássico na saída: o site abre por file:// sem
+       servidor e sem bundler. Por isso module="none" + outFile, e os
+       arquivos de src/ compartilham o escopo global na ordem de "files". */
+    "module": "none",
+    "outFile": "assets/app.js",
+
+    "strict": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+
+    "removeComments": false,
+    "sourceMap": true,
+    "skipLibCheck": true
+  },
+  "files": [
+    "src/types.ts",
+    "src/format.ts",
+    "src/dates.ts",
+    "src/store.ts",
+    "src/select.ts",
+    "src/svg.ts",
+    "src/charts.ts",
+    "src/render.ts",
+    "src/forms.ts",
+    "src/main.ts"
+  ]
+}

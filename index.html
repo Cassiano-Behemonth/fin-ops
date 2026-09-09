@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finanças · Behe</title>
+<meta name="description" content="Controle pessoal de receitas, despesas e vencimentos.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0a0a'/%3E%3Cpath d='M9 21l4.5-6 3.5 3.5L23 11' stroke='%2319c37d' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>
+tailwind.config = {
+  corePlugins: { preflight: false },
+  theme: { extend: {
+    colors: {
+      plane: '#0a0a0a', surface: '#141414', surface2: '#1b1b1b', surface3: '#242424',
+      ink: '#f4f4f2', ink2: '#a6a6a1', ink3: '#78786f',
+      receita: '#19c37d', despesa: '#e5484d'
+    },
+    fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'] }
+  }}
+};
+</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap mx-auto w-full max-w-[1320px] px-4 pb-24 sm:px-6">
+
+  <!-- ══════════ cabeçalho ══════════ -->
+  <header class="flex flex-wrap items-center gap-3 py-6 sm:py-7">
+    <div class="flex items-center gap-3">
+      <div class="grid h-9 w-9 flex-none place-items-center rounded-[10px] border border-[rgba(25,195,125,.3)] bg-[rgba(25,195,125,.1)]">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#19c37d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5.5-7 4 4L20 6"/></svg>
+      </div>
+      <div>
+        <h1 class="m-0 text-[17px] font-semibold leading-tight tracking-[-.01em]">Finanças</h1>
+        <p class="m-0 mt-[1px] text-[12px] t-mut">Controle pessoal de receitas e despesas</p>
+      </div>
+    </div>
+
+    <div class="ml-auto flex flex-wrap items-center gap-2">
+      <button class="btn btn-ghost btn-icon" id="btn-prev" title="Mês anterior" aria-label="Mês anterior">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button class="btn" id="btn-mes" style="min-width:158px;justify-content:center" title="Voltar para o mês atual"><span id="lbl-mes">—</span></button>
+      <button class="btn btn-ghost btn-icon" id="btn-next" title="Próximo mês" aria-label="Próximo mês">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+
+      <div class="mx-1 hidden h-6 w-px bg-[rgba(255,255,255,.1)] sm:block"></div>
+
+      <button class="btn" id="btn-dados" title="Exportar, importar ou apagar dados">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+        Dados
+      </button>
+      <button class="btn btn-primary" id="btn-novo">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Novo lançamento
+      </button>
+    </div>
+  </header>
+
+  <!-- ══════════ aviso de dados de exemplo ══════════ -->
+  <div id="banner-demo" class="card mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3" hidden>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fab219" stroke-width="2.1" stroke-linecap="round" class="flex-none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M12 11.5v4.5"/></svg>
+    <p class="m-0 text-[13px] t-sec">Você está vendo <strong class="font-semibold text-ink">dados de exemplo</strong> só para o painel não nascer vazio.</p>
+    <button class="btn btn-sm btn-danger ml-auto" id="btn-limpar-demo">Limpar e começar do zero</button>
+  </div>
+
+  <!-- ══════════ filtros (uma linha, acima de tudo que eles afetam) ══════════ -->
+  <section class="card mb-4 flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3" aria-label="Filtros">
+    <div class="flex items-center gap-2">
+      <span class="t-label">Período</span>
+      <div class="seg" id="seg-periodo" role="group" aria-label="Período">
+        <button data-v="mes" aria-pressed="true">Mês</button>
+        <button data-v="3m"  aria-pressed="false">3 meses</button>
+        <button data-v="6m"  aria-pressed="false">6 meses</button>
+        <button data-v="12m" aria-pressed="false">12 meses</button>
+        <button data-v="ano" aria-pressed="false">Ano</button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span class="t-label">Tipo</span>
+      <div class="seg" id="seg-tipo" role="group" aria-label="Tipo">
+        <button data-v="todos"   aria-pressed="true">Todos</button>
+        <button data-v="receita" aria-pressed="false">Receitas</button>
+        <button data-v="despesa" aria-pressed="false">Despesas</button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span class="t-label">Status</span>
+      <div class="seg" id="seg-status" role="group" aria-label="Status">
+        <button data-v="todos"     aria-pressed="true">Todos</button>
+        <button data-v="realizado" aria-pressed="false">Realizado</button>
+        <button data-v="previsto"  aria-pressed="false">Previsto</button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <label class="t-label" for="f-categoria">Categoria</label>
+      <select class="field" id="f-categoria" style="width:auto;min-width:150px"><option value="todas">Todas</option></select>
+    </div>
+
+    <button class="btn btn-ghost btn-sm ml-auto" id="btn-reset-filtros">Limpar filtros</button>
+  </section>
+
+  <!-- ══════════ indicadores ══════════ -->
+  <section class="mb-4 grid gap-3 lg:grid-cols-[1.35fr_1fr_1fr_1fr]" aria-label="Resumo do período">
+    <!-- número herói -->
+    <div class="card card-pad">
+      <p class="t-label m-0">Saldo do período</p>
+      <p class="hero m-0 mt-2" id="kpi-saldo">—</p>
+      <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <span class="pill" id="kpi-saldo-delta">—</span>
+        <span class="text-[12px] t-mut" id="kpi-saldo-nota">—</span>
+      </div>
+    </div>
+
+    <div class="card card-pad">
+      <div class="flex items-start justify-between gap-2">
+        <p class="t-label m-0">Receitas</p>
+        <span class="dot" style="background:var(--receita)" aria-hidden="true"></span>
+      </div>
+      <p class="stat up m-0 mt-2" id="kpi-receita">—</p>
+      <p class="m-0 mt-2 text-[12px] t-mut num" id="kpi-receita-sub">—</p>
+      <div class="chart-host mt-2" id="spark-receita" style="height:26px"></div>
+    </div>
+
+    <div class="card card-pad">
+      <div class="flex items-start justify-between gap-2">
+        <p class="t-label m-0">Despesas</p>
+        <span class="dot" style="background:var(--despesa)" aria-hidden="true"></span>
+      </div>
+      <p class="stat down m-0 mt-2" id="kpi-despesa">—</p>
+      <p class="m-0 mt-2 text-[12px] t-mut num" id="kpi-despesa-sub">—</p>
+      <div class="chart-host mt-2" id="spark-despesa" style="height:26px"></div>
+    </div>
+
+    <div class="card card-pad">
+      <p class="t-label m-0">Em aberto</p>
+      <div class="mt-2 space-y-2.5">
+        <div>
+          <p class="m-0 text-[12px] t-sec">A receber</p>
+          <p class="m-0 text-[19px] font-semibold up num" id="kpi-a-receber">—</p>
+        </div>
+        <div class="h-px bg-[rgba(255,255,255,.06)]"></div>
+        <div>
+          <p class="m-0 text-[12px] t-sec">A pagar</p>
+          <p class="m-0 text-[19px] font-semibold down num" id="kpi-a-pagar">—</p>
+        </div>
+      </div>
+      <p class="m-0 mt-2.5 text-[11.5px]" id="kpi-atraso"></p>
+    </div>
+  </section>
+
+  <!-- ══════════ gráfico principal: recebido vs gasto ══════════ -->
+  <section class="card mb-4" aria-label="Receitas contra despesas por mês">
+    <div class="flex flex-wrap items-start gap-x-4 gap-y-3 px-5 pb-1 pt-5">
+      <div>
+        <h2 class="m-0 text-[14.5px] font-semibold">Quanto entrou × quanto saiu</h2>
+        <p class="m-0 mt-1 text-[12px] t-mut">Cada mês tem duas colunas. A parte cheia já aconteceu; a parte com contorno ainda é previsão.</p>
+      </div>
+      <div class="ml-auto flex items-center gap-2">
+        <div class="legend" id="leg-mensal"></div>
+        <button class="btn btn-sm btn-ghost" id="btn-tbl-mensal" aria-expanded="false">Ver tabela</button>
+      </div>
+    </div>
+    <div class="chart-host px-3 pb-3 pt-1" id="chart-mensal" style="min-height:288px"></div>
+    <div class="scroll-x px-5 pb-5" id="tbl-mensal" hidden></div>
+  </section>
+
+  <!-- ══════════ saldo acumulado + categorias ══════════ -->
+  <section class="mb-4 grid gap-4 xl:grid-cols-[1.5fr_1fr]">
+    <div class="card" aria-label="Saldo acumulado">
+      <div class="flex flex-wrap items-start gap-x-4 gap-y-3 px-5 pb-1 pt-5">
+        <div>
+          <h2 class="m-0 text-[14.5px] font-semibold">Saldo acumulado</h2>
+          <p class="m-0 mt-1 text-[12px] t-mut">O que sobra somando mês após mês.</p>
+        </div>
+        <div class="legend ml-auto" id="leg-saldo"></div>
+      </div>
+      <div class="chart-host px-3 pb-3 pt-1" id="chart-saldo" style="min-height:246px"></div>
+    </div>
+
+    <div class="card" aria-label="Despesas por categoria">
+      <div class="px-5 pb-2 pt-5">
+        <h2 class="m-0 text-[14.5px] font-semibold">Para onde vai o dinheiro</h2>
+        <p class="m-0 mt-1 text-[12px] t-mut">Despesas do período por categoria.</p>
+      </div>
+      <div class="chart-host px-5 pb-5" id="chart-categoria" style="min-height:246px"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ calendário + agenda ══════════ -->
+  <section class="mb-4 grid gap-4 xl:grid-cols-[1fr_1fr]">
+    <div class="card" aria-label="Calendário de vencimentos e recebimentos">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 pb-3 pt-5">
+        <div>
+          <h2 class="m-0 text-[14.5px] font-semibold">Calendário do mês</h2>
+          <p class="m-0 mt-1 text-[12px] t-mut" id="cal-sub">Clique num dia para filtrar a lista.</p>
+        </div>
+        <button class="btn btn-sm btn-ghost ml-auto" id="btn-cal-limpar" hidden>Ver o mês todo</button>
+      </div>
+      <div class="px-4 pb-5">
+        <div class="cal" id="cal-head" aria-hidden="true"></div>
+        <div class="cal mt-1" id="cal-grid" role="grid" aria-label="Dias do mês"></div>
+      </div>
+    </div>
+
+    <div class="card flex flex-col" aria-label="Próximos vencimentos e recebimentos">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 pb-2 pt-5">
+        <div>
+          <h2 class="m-0 text-[14.5px] font-semibold">Próximos 45 dias</h2>
+          <p class="m-0 mt-1 text-[12px] t-mut">Faturas a pagar e valores a receber, em ordem de data.</p>
+        </div>
+        <span class="pill ml-auto" id="ag-contador">—</span>
+      </div>
+      <div class="scroll-y flex-1 px-5 pb-5" id="agenda" style="max-height:396px"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ tabela de lançamentos ══════════ -->
+  <section class="card" aria-label="Lançamentos">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 pb-3 pt-5">
+      <div>
+        <h2 class="m-0 text-[14.5px] font-semibold">Lançamentos</h2>
+        <p class="m-0 mt-1 text-[12px] t-mut" id="tbl-sub">—</p>
+      </div>
+      <div class="ml-auto flex items-center gap-2">
+        <label class="sr-only" for="f-busca">Buscar</label>
+        <input class="field" id="f-busca" type="search" placeholder="Buscar descrição…" style="width:190px" autocomplete="off">
+      </div>
+    </div>
+    <div class="scroll-x px-2 pb-2">
+      <table class="tbl" id="tbl-lanc">
+        <thead>
+          <tr>
+            <th style="width:104px"><button class="th-btn" data-sort="data">Data <span data-arrow="data"></span></button></th>
+            <th><button class="th-btn" data-sort="descricao">Descrição <span data-arrow="descricao"></span></button></th>
+            <th style="width:170px"><button class="th-btn" data-sort="categoria">Categoria <span data-arrow="categoria"></span></button></th>
+            <th style="width:120px">Status</th>
+            <th class="r" style="width:140px"><button class="th-btn" data-sort="valor">Valor <span data-arrow="valor"></span></button></th>
+            <th class="r" style="width:106px"><span class="sr-only">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody id="tbl-body"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="tbl-vazio" hidden>Nenhum lançamento neste período.</div>
+    <div class="flex flex-wrap items-center justify-end gap-x-6 gap-y-2 border-t hairline px-5 py-3.5 text-[13px]">
+      <span class="t-mut">Total no filtro</span>
+      <span>Receitas <strong class="up num font-semibold" id="tot-receita">—</strong></span>
+      <span>Despesas <strong class="down num font-semibold" id="tot-despesa">—</strong></span>
+      <span>Saldo <strong class="num font-semibold" id="tot-saldo">—</strong></span>
+    </div>
+  </section>
+
+  <footer class="mt-8 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] t-mut">
+    <span>Tudo fica salvo só no seu navegador (localStorage). Nada vai para servidor nenhum.</span>
+    <button class="btn btn-sm btn-ghost ml-auto" id="btn-exportar-2">Baixar backup .json</button>
+  </footer>
+</div>
+
+<!-- ══════════ diálogo: novo / editar lançamento ══════════ -->
+<dialog id="dlg-lanc" aria-labelledby="dlg-lanc-title">
+  <form id="form-lanc" class="w-[min(560px,calc(100vw-32px))]" novalidate>
+    <div class="flex items-center gap-3 border-b hairline px-5 py-4">
+      <h2 class="m-0 text-[15px] font-semibold" id="dlg-lanc-title">Novo lançamento</h2>
+      <button type="button" class="btn btn-ghost btn-icon ml-auto" data-close aria-label="Fechar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="space-y-4 px-5 py-5">
+      <div>
+        <span class="field-lbl">Tipo</span>
+        <div class="seg" id="seg-form-tipo" role="group" aria-label="Tipo do lançamento">
+          <button type="button" data-v="receita" aria-pressed="true"  class="!px-4">↑ Receita</button>
+          <button type="button" data-v="despesa" aria-pressed="false" class="!px-4">↓ Despesa</button>
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-[1fr_150px]">
+        <div>
+          <label class="field-lbl" for="i-descricao">Descrição</label>
+          <input class="field" id="i-descricao" name="descricao" required maxlength="90" placeholder="Ex.: Fatura Nubank" autocomplete="off">
+        </div>
+        <div>
+          <label class="field-lbl" for="i-valor">Valor (R$)</label>
+          <input class="field num" id="i-valor" name="valor" type="number" min="0.01" step="0.01" required placeholder="0,00" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="field-lbl" for="i-data">Data <span class="t-mut font-normal" id="i-data-hint">de vencimento</span></label>
+          <input class="field" id="i-data" name="data" type="date" required>
+        </div>
+        <div>
+          <label class="field-lbl" for="i-categoria">Categoria</label>
+          <input class="field" id="i-categoria" name="categoria" list="dl-categorias" placeholder="Escolha ou digite" autocomplete="off">
+          <datalist id="dl-categorias"></datalist>
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-[1fr_1fr]">
+        <div>
+          <label class="field-lbl" for="i-recorrencia">Repetir</label>
+          <select class="field" id="i-recorrencia" name="recorrencia">
+            <option value="nenhuma">Não repete</option>
+            <option value="mensal">Todo mês</option>
+            <option value="parcelada">Parcelado</option>
+          </select>
+        </div>
+        <div id="wrap-parcelas" hidden>
+          <label class="field-lbl" for="i-parcelas">Quantas parcelas</label>
+          <input class="field num" id="i-parcelas" name="parcelas" type="number" min="2" max="120" step="1" value="12">
+        </div>
+        <div id="wrap-fim" hidden>
+          <label class="field-lbl" for="i-fim">Repetir até <span class="t-mut font-normal">(opcional)</span></label>
+          <input class="field" id="i-fim" name="recorrenciaFim" type="date">
+        </div>
+      </div>
+
+      <label class="flex cursor-pointer items-start gap-2.5 rounded-[10px] border hairline bg-[var(--surface-2)] px-3.5 py-3">
+        <input type="checkbox" id="i-pago" class="mt-[2px] h-4 w-4 flex-none accent-[#19c37d]">
+        <span>
+          <span class="block text-[13px] font-medium" id="i-pago-lbl">Já paguei</span>
+          <span class="block text-[12px] t-mut">Desmarcado, o lançamento entra como <em>previsto</em> e aparece na agenda de vencimentos.</span>
+        </span>
+      </label>
+
+      <p class="m-0 text-[12px]" id="form-erro" style="color:var(--despesa-2)" hidden></p>
+    </div>
+
+    <div class="flex items-center gap-2 border-t hairline px-5 py-4">
+      <button type="button" class="btn btn-danger" id="btn-excluir" hidden>Excluir</button>
+      <button type="button" class="btn ml-auto" data-close>Cancelar</button>
+      <button type="submit" class="btn btn-primary" id="btn-salvar">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ══════════ diálogo: dados ══════════ -->
+<dialog id="dlg-dados" aria-labelledby="dlg-dados-title">
+  <div class="w-[min(480px,calc(100vw-32px))]">
+    <div class="flex items-center gap-3 border-b hairline px-5 py-4">
+      <h2 class="m-0 text-[15px] font-semibold" id="dlg-dados-title">Seus dados</h2>
+      <button type="button" class="btn btn-ghost btn-icon ml-auto" data-close aria-label="Fechar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="space-y-3 px-5 py-5">
+      <p class="m-0 text-[13px] t-sec">Os lançamentos ficam no <code class="rounded bg-[var(--surface-2)] px-1 py-0.5 text-[12px]">localStorage</code> deste navegador. Limpar o histórico do navegador apaga tudo — então baixe um backup de vez em quando.</p>
+      <p class="m-0 text-[12px] t-mut" id="dados-info">—</p>
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button class="btn" id="btn-exportar">Baixar backup .json</button>
+        <button class="btn" id="btn-importar">Restaurar backup</button>
+        <input type="file" id="file-importar" accept="application/json,.json" hidden>
+        <button class="btn btn-danger ml-auto" id="btn-apagar">Apagar tudo</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- ══════════ diálogo: confirmação ══════════ -->
+<dialog id="dlg-confirm" aria-labelledby="dlg-confirm-title">
+  <div class="w-[min(430px,calc(100vw-32px))] p-5">
+    <h2 class="m-0 text-[15px] font-semibold" id="dlg-confirm-title">Confirmar</h2>
+    <p class="m-0 mt-2 text-[13px] t-sec" id="dlg-confirm-msg"></p>
+    <div class="mt-5 flex flex-wrap items-center gap-2" id="dlg-confirm-actions"></div>
+  </div>
+</dialog>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

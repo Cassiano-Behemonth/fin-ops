@@ -1,0 +1,15 @@
+{
+  "name": "app-financeiro-behe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Painel pessoal de finanças — site estático, dados no próprio navegador.",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch --preserveWatchOutput",
+    "check": "tsc --noEmit",
+    "serve": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

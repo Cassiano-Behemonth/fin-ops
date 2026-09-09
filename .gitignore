@@ -1,0 +1,5 @@
+node_modules/
+
+# assets/app.js é gerado por `npm run build`, mas fica versionado de
+# propósito: assim o site abre por file:// direto do clone, sem npm install.
+# A fonte é src/ — não edite o app.js à mão.
