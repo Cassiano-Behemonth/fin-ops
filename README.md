@@ -1,4 +1,4 @@
-# Finanças · Behe
+# fin/ops
 
 Painel pessoal de receitas e despesas. Site estático: sem backend, sem conta,
 sem requisição de rede. Os lançamentos ficam no `localStorage` do navegador.
